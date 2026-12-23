@@ -75,7 +75,7 @@ export function ServicesOverviewPage({ onNavigate }: ServicesOverviewProps) {
                 <Reveal key={service.id} delay={idx * 60}>
                   <article
                     onClick={() => onNavigate(`/services/${service.slug}`)}
-                    className="group h-full bg-white border-2 border-[#f15723]/80 hover:border-[#231e5c] rounded-xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 shadow-[0_8px_24px_rgba(35,30,92,0.06)] hover:shadow-[0_14px_32px_rgba(35,30,92,0.12)] cursor-pointer text-center"
+                    className="group h-full bg-white border-2 border-[#f15723]/80 hover:border-[#231e5c] rounded-xl p-6 sm:p-7 flex flex-col justify-between bx-hover-lift shadow-[0_8px_24px_rgba(35,30,92,0.06)] cursor-pointer text-center"
                   >
                     <div className="flex flex-col items-center">
                       <div className="w-14 h-14 rounded-xl bg-[#f5f3fa] border border-[#e4dfef] group-hover:bg-[#231e5c] flex items-center justify-center mb-4 transition-colors">

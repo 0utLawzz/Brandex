@@ -87,24 +87,26 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
           </div>
 
-          {/* Head Office Contact */}
+          {/* Base Office Contact (Islamabad HQ) */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="font-display text-base text-white tracking-wide">Head Office</h3>
+            <h3 className="font-display text-base text-white tracking-wide flex items-center gap-2">
+              <span>Base Office · Islamabad</span>
+            </h3>
             <ul className="space-y-3 text-sm text-white/75">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#ed791f] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Property No. 67, Malikabad, Murree Road, Rawalpindi.</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#ed791f] shrink-0" aria-hidden="true" />
-                <a href={CONTACT_INFO.primaryTel} className="hover:text-white transition-colors tabular-nums">
-                  {CONTACT_INFO.primaryPhone}
-                </a>
+                <span>1st Floor, Abdullah Plaza, Ghauri Garden, Islamabad, Pakistan.</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#ed791f] shrink-0" aria-hidden="true" />
                 <a href={CONTACT_INFO.secondaryTel} className="hover:text-white transition-colors tabular-nums">
                   {CONTACT_INFO.secondaryPhone}
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#ed791f] shrink-0" aria-hidden="true" />
+                <a href={CONTACT_INFO.primaryTel} className="hover:text-white transition-colors tabular-nums">
+                  {CONTACT_INFO.primaryPhone}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">

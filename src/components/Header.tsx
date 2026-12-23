@@ -62,8 +62,8 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
           <button
             type="button"
             onClick={() => onNavigate('/about')}
-            className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-              isActive('/about') ? 'text-white' : 'text-white/80 hover:text-white'
+            className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-300 ${
+              isActive('/about') ? 'text-white' : 'text-white/80 hover:text-white bx-link-underline'
             }`}
           >
             About
@@ -140,8 +140,8 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
                 key={item.path}
                 type="button"
                 onClick={() => onNavigate(item.path)}
-                className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  active ? 'text-white' : 'text-white/80 hover:text-white'
+                className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-300 ${
+                  active ? 'text-white' : 'text-white/80 hover:text-white bx-link-underline'
                 }`}
               >
                 {item.label}
@@ -161,7 +161,7 @@ export function Header({ currentPath, onNavigate }: HeaderProps) {
           <button
             type="button"
             onClick={() => onNavigate('/', 'journal-publication-check')}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-xs md:text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-xs md:text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md whitespace-nowrap shrink-0 cursor-pointer bx-hover-glow"
           >
             Journal Publication Check
           </button>

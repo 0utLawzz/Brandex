@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
+import { CheckCircle2, Mail, MessageCircle, Send } from 'lucide-react';
 import { CONTACT_INFO, SERVICES } from '../data/brandexData';
 
 interface InquiryFormProps {
@@ -67,6 +67,11 @@ export function InquiryForm({
   const whatsappText = encodeURIComponent(
     `Hello Brandex.pk, my name is ${form.name || 'a prospective client'}. Service: ${form.service}. ${form.message}`
   );
+  const emailSubject = encodeURIComponent(`Brandex.pk Inquiry: ${form.service}`);
+  const emailBody = encodeURIComponent(
+    `Name: ${form.name}\nEmail: ${form.email}\nPhone/WhatsApp: ${form.phone}\nService: ${form.service}\n\nDetails:\n${form.message}`
+  );
+  const mailtoUrl = `${CONTACT_INFO.emailHref}&subject=${emailSubject}&body=${emailBody}`;
 
   if (submitted) {
     return (
@@ -78,17 +83,24 @@ export function InquiryForm({
           Thank you, {form.name.trim()}.
         </h3>
         <p className="text-sm text-[#49445a] leading-relaxed mb-5">
-          This preview form validated your inquiry regarding <strong className="font-sans text-[#231e5c]">{form.service}</strong> (test mode—no external submission was sent automatically). To contact Brandex.pk directly, choose WhatsApp or email <a href={CONTACT_INFO.emailHref} className="text-[#c4540c] underline underline-offset-2">{CONTACT_INFO.email}</a>.
+          This preview form validated your inquiry regarding <strong className="font-sans text-[#231e5c]">{form.service}</strong> (test mode—no external submission was sent automatically). Send directly via WhatsApp or email <a href={mailtoUrl} className="text-[#c4540c] underline underline-offset-2">{CONTACT_INFO.email}</a> (CC: {CONTACT_INFO.ccEmail}).
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <a
             href={`${CONTACT_INFO.whatsappHref}?text=${whatsappText}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#231e5c] hover:bg-[#1a1647] rounded-md transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#231e5c] hover:bg-[#1a1647] rounded-md transition-colors bx-hover-glow"
           >
             <MessageCircle className="w-4 h-4 text-[#ed791f]" aria-hidden="true" />
             <span>Open in WhatsApp</span>
+          </a>
+          <a
+            href={mailtoUrl}
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md transition-colors bx-hover-glow"
+          >
+            <Mail className="w-4 h-4" aria-hidden="true" />
+            <span>Send via Email</span>
           </a>
           <button
             type="button"

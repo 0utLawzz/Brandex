@@ -1,0 +1,21 @@
+{
+  "name": "Brandex.pk — IP, Trademark & Business Registration",
+  "short_name": "Brandex.pk",
+  "description": "Trademark registration, Journal 909 publication check, SECP incorporation, copyright, patent, DRAP, and FBR taxation services across Pakistan and China.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#231e5c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/images/brandex-logo.png",
+      "sizes": "130x50",
+      "type": "image/png"
+    }
+  ]
+}

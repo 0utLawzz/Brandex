@@ -13,16 +13,21 @@ export const CONTACT_INFO = {
   primaryTel: 'tel:+923360015004',
   secondaryTel: 'tel:+923360015009',
   email: 'info@brandex.pk',
+  ccEmail: 'net2outlawzz@gmail.com',
   secondaryEmail: 'brandex004@gmail.com',
-  emailHref: 'mailto:info@brandex.pk',
+  emailHref: 'mailto:info@brandex.pk?cc=net2outlawzz@gmail.com',
   secondaryEmailHref: 'mailto:brandex004@gmail.com',
   whatsappHref: 'https://wa.me/923360015004',
   established: 2004,
 } as const;
 
 export const JOURNAL_ENDPOINT = {
-  url: 'https://ixqiysrcnthtzptibnjs.supabase.co/rest/v1/brandex_journal_lookup_demo',
-  anonKey: 'sb_publishable_84uy8xWUJNDBgTNHnB8NJw_GoGP3_8i',
+  url:
+    import.meta.env.VITE_SUPABASE_JOURNAL_URL ||
+    'https://ixqiysrcnthtzptibnjs.supabase.co/rest/v1/brandex_journal_lookup_demo',
+  anonKey:
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    'sb_publishable_84uy8xWUJNDBgTNHnB8NJw_GoGP3_8i',
 } as const;
 
 export interface ServiceStep {
@@ -653,7 +658,9 @@ export const OFFICES: OfficeLocation[] = [
     country: 'Pakistan',
     address: '1st Floor, Abdullah Plaza, Ghauri Garden Islamabad.',
     phone: '+92-336-0015009',
+    email: 'info@brandex.pk',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Abdullah+Plaza+Ghauri+Garden+Islamabad+Pakistan',
+    isHeadOffice: true,
   },
   {
     city: 'Karachi',
@@ -691,7 +698,6 @@ export const OFFICES: OfficeLocation[] = [
     phone: '+92-336-0015004',
     email: 'info@brandex.pk',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Malikabad+Murree+Road+Rawalpindi+Pakistan',
-    isHeadOffice: true,
   },
 ];
 

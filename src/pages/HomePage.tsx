@@ -39,6 +39,7 @@ import { ResilientImage } from '../components/ResilientImage';
 import { TrademarkSearchSection } from '../components/TrademarkSearchSection';
 import { StatusTracker } from '../components/StatusTracker';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { PlatformShowcase } from '../components/PlatformShowcase';
 import { Reveal } from '../components/Reveal';
 
 interface HomePageProps {
@@ -97,10 +98,10 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
                     const el = document.getElementById('journal-publication-check');
                     if (el) el.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md whitespace-nowrap cursor-pointer bx-hover-glow"
                 >
                   <span>Journal Publication Check</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </button>
 
                 <a
@@ -118,7 +119,7 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
                 <ResilientImage
                   src={BRAND_IMAGES.hero}
                   alt="Brandex.pk modern intellectual property consultancy office"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover object-center animate-hero-drift"
                   loading="eager"
                   fetchPriority="high"
                 />
@@ -208,8 +209,8 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
           {/* 3-Column Trust Cards (matching screenshot layout) */}
           <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
             {HERO_HIGHLIGHTS.map((item, idx) => (
-              <Reveal key={item.title} variant="up" delay={idx * 90}>
-                <div className="h-full bg-white border border-[#e4dfef] rounded-xl p-7 text-center shadow-[0_6px_18px_rgba(35,30,92,0.04)]">
+              <Reveal key={item.title} variant="up" delay={idx * 100}>
+                <div className="h-full bg-white border border-[#e4dfef] hover:border-[#ed791f]/50 rounded-xl p-7 text-center shadow-[0_6px_18px_rgba(35,30,92,0.04)] bx-hover-lift">
                   <p className="font-display text-2xl text-[#231e5c] mb-2 tabular-nums">
                     {item.title}
                   </p>
@@ -226,6 +227,11 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
       {/* 4. Interactive Mock Trademark & Incorporation Status Tracker */}
       <Reveal variant="fade">
         <StatusTracker />
+      </Reveal>
+
+      {/* 4b. Interactive Site Functions Showcase Slider */}
+      <Reveal variant="up">
+        <PlatformShowcase onNavigate={onNavigate} />
       </Reveal>
 
       {/* 5. Comprehensive Services — Exact 3×2 Grid from Screenshot with Crisp Vector Icons */}
@@ -246,16 +252,16 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
             {CORE_SERVICES.map((service, idx) => {
               const Icon = SERVICE_ICONS[idx] || Scale;
               return (
-                <Reveal key={service.id} variant="up" delay={idx * 65}>
-                  <article className="h-full bg-white border border-[#f15723]/75 hover:border-[#231e5c] rounded-lg p-7 flex flex-col items-center justify-between text-center shadow-[0_6px_20px_rgba(35,30,92,0.04)] hover:shadow-[0_12px_28px_rgba(35,30,92,0.09)] transition-all duration-200 group">
+                <Reveal key={service.id} variant="up" delay={idx * 85}>
+                  <article className="h-full bg-white border border-[#f15723]/75 hover:border-[#231e5c] rounded-xl p-7 flex flex-col items-center justify-between text-center shadow-[0_6px_20px_rgba(35,30,92,0.04)] bx-hover-lift group">
                     <div className="flex flex-col items-center">
-                      <div className="w-14 h-14 rounded-full bg-[#f5f3fa] flex items-center justify-center mb-4 group-hover:bg-[#ed791f]/12 transition-colors">
+                      <div className="w-14 h-14 rounded-full bg-[#f5f3fa] flex items-center justify-center mb-4 group-hover:bg-[#ed791f]/14 transition-colors duration-500">
                         <Icon
-                          className="w-7 h-7 text-[#231e5c] group-hover:text-[#ed791f] transition-colors"
+                          className="w-7 h-7 text-[#231e5c] group-hover:text-[#ed791f] group-hover:scale-105 transition-all duration-500"
                           aria-hidden="true"
                         />
                       </div>
-                      <h3 className="font-display text-xl text-[#f15723] mb-3">
+                      <h3 className="font-display text-xl text-[#f15723] mb-3 group-hover:text-[#231e5c] transition-colors duration-300">
                         {service.title}
                       </h3>
                       <p className="text-sm text-[#49445a] leading-relaxed">
@@ -266,7 +272,7 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
                     <button
                       type="button"
                       onClick={() => onNavigate(`/services/${service.slug}`)}
-                      className="mt-6 px-6 py-2.5 text-sm font-semibold text-white bg-[#f15723] hover:bg-[#d96712] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                      className="mt-6 px-6 py-2.5 text-sm font-semibold text-white bg-[#f15723] hover:bg-[#d96712] rounded-md cursor-pointer whitespace-nowrap bx-hover-glow"
                     >
                       Read More
                     </button>
@@ -280,7 +286,7 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/services')}
-              className="px-7 py-3 text-sm font-semibold text-white bg-[#f15723] hover:bg-[#d96712] rounded-md transition-colors shadow-[0_6px_16px_rgba(241,87,35,0.25)] cursor-pointer"
+              className="px-7 py-3 text-sm font-semibold text-white bg-[#f15723] hover:bg-[#d96712] rounded-md shadow-[0_6px_16px_rgba(241,87,35,0.25)] cursor-pointer bx-hover-glow"
             >
               Our More Services
             </button>
