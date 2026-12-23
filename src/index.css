@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brandex.pk handover palette matched to logo & WordPress theme */
+  --color-brand-purple: #231e5c;
+  --color-brand-purple-deep: #1a1647;
+  --color-brand-purple-ink: #181442;
+  --color-brand-orange: #ed791f;
+  --color-brand-orange-logo: #f15723;
+  --color-brand-orange-hover: #d96712;
+  --color-brand-orange-deep: #c4540c;
+  --color-brand-lavender: #f5f3fa;
+  --color-brand-lavender-alt: #f4f1fb;
+  --color-brand-border: #e4dfef;
+  --color-brand-muted: #5b5869;
+  --color-brand-prose: #49445a;
+
+  /* Sober editorial font system: Marcellus (headings), Lora (editorial prose), Rubik (UI & tabular numbers) */
+  --font-display: "Marcellus", Georgia, serif;
+  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Rubik", Arial, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #231e5c;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    font-weight: 400;
+  }
+
+  p {
+    font-family: var(--font-serif);
+  }
+
+  button, a, input, select, textarea, dt, dd, label, nav {
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid #ed791f;
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth GPU-composited animations (respects prefers-reduced-motion) */
+@keyframes bxFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bxScaleIn {
+  from { opacity: 0; transform: scale(0.975); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bxSlideLeft {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bxSlideRight {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bxJournalReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bxJournalSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bxHeroLine {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: bxFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-line {
+  animation: bxHeroLine 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-journal-reveal {
+  animation: bxJournalReveal 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-spin-slow {
+  animation: bxJournalSpin 0.7s linear infinite;
+}
+
+/* Scroll reveal utility states */
+.bx-reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition-property: opacity, transform;
+  transition-duration: 620ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bx-reveal-up { transform: translateY(18px); }
+.bx-reveal-fade { transform: none; }
+.bx-reveal-scale { transform: scale(0.975); }
+.bx-reveal-left { transform: translateX(-18px); }
+.bx-reveal-right { transform: translateX(18px); }
+
+.bx-reveal.is-visible {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+/* Tabular lining figures for numbers, tracking IDs & fees */
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up,
+  .animate-hero-line,
+  .animate-journal-reveal,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+  .bx-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Brandex.pk — IP & Business Registration",
+  "description": "Fast, responsive web platform for Brandex.pk featuring trademark registration, company incorporation, copyright, patent, drug registration, and FBR taxation services across Pakistan and China.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
