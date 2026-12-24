@@ -13,6 +13,6 @@
 - [ ] `npm run build` succeeds cleanly (no `ERESOLVE` conflicts)
 - [ ] Verified mobile & desktop responsive layout
 - [ ] Original `/public/images/brandex-logo.png` preserved unchanged
-- [ ] `Journal Publication Check` disclaimers and `https://ipo.gov.pk` URL validation preserved
+- [ ] `Journal Check` disclaimers and `https://ipo.gov.pk` URL validation preserved
 - [ ] Updated `CHANGELOG.md` (and `package.json` version if releasing)
 - [ ] Updated `AGENTS.md` or `.agent/memory/` if an architectural decision or constraint changed

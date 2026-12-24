@@ -1,0 +1,445 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapOwner() {
+      return isVerified() && request.auth.token.email == 'brandex004@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapOwner() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidSlug(id) {
+      return id is string && id.size() >= 2 && id.size() <= 80 && id.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+    }
+
+    function isValidTmNumber(id) {
+      return id is string && id.size() >= 4 && id.size() <= 12 && id.matches('^[0-9]{4,12}$');
+    }
+
+    function isValidTrackingId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 24 && id.matches('^(TM|CP)-[0-9]{4}-[0-9]{4,8}$');
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 &&
+        val.matches('^[^ @]+@[^ @]+[.][^ @]+$');
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string && (val.size() == 0 || (val.size() <= 500 && val.matches('^https://.*$')));
+    }
+
+    function isValidCtaPath(val) {
+      return val is string && (
+        val.size() == 0 ||
+        (val.size() <= 240 && val.matches('^/[a-zA-Z0-9/_#?=-]*$')) ||
+        (val.size() <= 240 && val.matches('^https://.*$'))
+      );
+    }
+
+    function isValidIpoUrl(val) {
+      return val is string && (
+        val.size() == 0 ||
+        (val.size() <= 500 && val.matches('^https://([a-zA-Z0-9-]+\\.)*ipo\\.gov\\.pk/.*$'))
+      );
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidEmail(data.email) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidJournalRecord(data) {
+      return data.keys().hasAll([
+          'applicationNumber',
+          'brandName',
+          'trademarkClass',
+          'journalNumber',
+          'journalDate',
+          'journalPage',
+          'pdfPage',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'applicationNumber',
+          'brandName',
+          'trademarkClass',
+          'journalNumber',
+          'journalDate',
+          'journalPage',
+          'pdfPage',
+          'logoUrl',
+          'sourceUrl',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isValidTmNumber(data.applicationNumber) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 180 &&
+        data.trademarkClass is string && data.trademarkClass.size() >= 1 && data.trademarkClass.size() <= 32 &&
+        data.journalNumber is string && data.journalNumber.size() >= 1 && data.journalNumber.size() <= 32 &&
+        data.journalDate is string && data.journalDate.size() >= 1 && data.journalDate.size() <= 40 &&
+        data.journalPage is string && data.journalPage.size() >= 1 && data.journalPage.size() <= 24 &&
+        data.pdfPage is string && data.pdfPage.size() >= 1 && data.pdfPage.size() <= 24 &&
+        (!('logoUrl' in data) || isValidOptionalUrl(data.logoUrl)) &&
+        (!('sourceUrl' in data) || isValidIpoUrl(data.sourceUrl)) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidStatusRecord(data) {
+      return data.keys().hasAll([
+          'trackingId',
+          'recordType',
+          'entityName',
+          'scopeLabel',
+          'office',
+          'currentStage',
+          'stageLabel',
+          'milestones',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'trackingId',
+          'recordType',
+          'entityName',
+          'scopeLabel',
+          'office',
+          'currentStage',
+          'stageLabel',
+          'nextEstimate',
+          'linkedJournalAppNo',
+          'milestones',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isValidTrackingId(data.trackingId) &&
+        (data.recordType == 'TM' || data.recordType == 'CP') &&
+        data.entityName is string && data.entityName.size() >= 1 && data.entityName.size() <= 160 &&
+        data.scopeLabel is string && data.scopeLabel.size() >= 1 && data.scopeLabel.size() <= 120 &&
+        data.office is string && data.office.size() >= 1 && data.office.size() <= 80 &&
+        data.currentStage is int && data.currentStage >= 1 && data.currentStage <= 4 &&
+        data.stageLabel is string && data.stageLabel.size() >= 1 && data.stageLabel.size() <= 60 &&
+        (!('nextEstimate' in data) || (data.nextEstimate is string && data.nextEstimate.size() <= 120)) &&
+        (!('linkedJournalAppNo' in data) || (data.linkedJournalAppNo is string && (data.linkedJournalAppNo.size() == 0 || isValidTmNumber(data.linkedJournalAppNo)))) &&
+        data.milestones is list && data.milestones.size() == 4 && data.milestones[0] is map &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCmsService(data) {
+      return data.keys().hasAll([
+          'slug',
+          'number',
+          'title',
+          'shortTitle',
+          'category',
+          'authority',
+          'timeline',
+          'summary',
+          'description',
+          'requirements',
+          'sortOrder',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug',
+          'number',
+          'title',
+          'shortTitle',
+          'category',
+          'authority',
+          'timeline',
+          'tagline',
+          'summary',
+          'description',
+          'requirements',
+          'sortOrder',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isValidSlug(data.slug) &&
+        data.number is string && data.number.size() >= 1 && data.number.size() <= 6 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.shortTitle is string && data.shortTitle.size() >= 2 && data.shortTitle.size() <= 60 &&
+        (data.category == 'core' || data.category == 'specialist') &&
+        data.authority is string && data.authority.size() >= 1 && data.authority.size() <= 100 &&
+        data.timeline is string && data.timeline.size() >= 1 && data.timeline.size() <= 80 &&
+        (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 220)) &&
+        data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 400 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 4000 &&
+        data.requirements is list && data.requirements.size() <= 15 &&
+        (data.requirements.size() == 0 || data.requirements[0] is string) &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.published is bool &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidPageSection(data) {
+      return data.keys().hasAll([
+          'sectionId',
+          'page',
+          'title',
+          'body',
+          'theme',
+          'sortOrder',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sectionId',
+          'page',
+          'eyebrow',
+          'title',
+          'body',
+          'bullets',
+          'ctaLabel',
+          'ctaPath',
+          'theme',
+          'sortOrder',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isValidSlug(data.sectionId) &&
+        data.page in ['home', 'about', 'services', 'team', 'careers', 'faq', 'contact'] &&
+        (!('eyebrow' in data) || (data.eyebrow is string && data.eyebrow.size() <= 80)) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() >= 5 && data.body.size() <= 4000 &&
+        (!('bullets' in data) || (data.bullets is list && data.bullets.size() <= 10 && (data.bullets.size() == 0 || data.bullets[0] is string))) &&
+        (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60)) &&
+        (!('ctaPath' in data) || isValidCtaPath(data.ctaPath)) &&
+        data.theme in ['light', 'lavender', 'dark', 'accent'] &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.published is bool &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidInquiryCreate(data) {
+      return data.keys().hasAll([
+          'inquiryId',
+          'name',
+          'email',
+          'phone',
+          'service',
+          'message',
+          'sourcePage',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'inquiryId',
+          'name',
+          'email',
+          'phone',
+          'service',
+          'message',
+          'sourcePage',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidId(data.inquiryId) && data.inquiryId.size() >= 8 && data.inquiryId.size() <= 64 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        isValidEmail(data.email) &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 40 &&
+        data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 120 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 3000 &&
+        data.sourcePage is string && data.sourcePage.size() >= 1 && data.sourcePage.size() <= 120 &&
+        data.status == 'new' &&
+        data.createdAt == request.time;
+    }
+
+    // Trusted Admin Directory (no public reads or self-assigned escalation)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isVerified() && request.auth.uid == adminUid) || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isBootstrapOwner() &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isBootstrapOwner() && adminUid != request.auth.uid;
+    }
+
+    // Journal Check database: exact-ID public get ONLY; no public list/scraping
+    match /journalRecords/{applicationNumber} {
+      allow get: if isValidTmNumber(applicationNumber);
+      allow list: if isAdmin();
+      allow create: if isValidTmNumber(applicationNumber) &&
+        isValidJournalRecord(incoming()) &&
+        incoming().applicationNumber == applicationNumber &&
+        isAdmin();
+      allow update: if isValidTmNumber(applicationNumber) &&
+        isValidJournalRecord(incoming()) &&
+        incoming().applicationNumber == existing().applicationNumber &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName',
+          'trademarkClass',
+          'journalNumber',
+          'journalDate',
+          'journalPage',
+          'pdfPage',
+          'logoUrl',
+          'sourceUrl',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidTmNumber(applicationNumber) && isAdmin();
+    }
+
+    // 4-Stage Brandex Status Tracker: exact-ID public get ONLY; no public list/enumeration
+    match /statusRecords/{trackingId} {
+      allow get: if isValidTrackingId(trackingId);
+      allow list: if isAdmin();
+      allow create: if isValidTrackingId(trackingId) &&
+        isValidStatusRecord(incoming()) &&
+        incoming().trackingId == trackingId &&
+        isAdmin();
+      allow update: if isValidTrackingId(trackingId) &&
+        isValidStatusRecord(incoming()) &&
+        incoming().trackingId == existing().trackingId &&
+        incoming().recordType == existing().recordType &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'entityName',
+          'scopeLabel',
+          'office',
+          'currentStage',
+          'stageLabel',
+          'nextEstimate',
+          'linkedJournalAppNo',
+          'milestones',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidTrackingId(trackingId) && isAdmin();
+    }
+
+    // Dynamic Services CMS: public sees published only; admin manages full lifecycle
+    match /cmsServices/{slug} {
+      allow get: if isValidSlug(slug) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidSlug(slug) &&
+        isValidCmsService(incoming()) &&
+        incoming().slug == slug &&
+        isAdmin();
+      allow update: if isValidSlug(slug) &&
+        isValidCmsService(incoming()) &&
+        incoming().slug == existing().slug &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'number',
+          'title',
+          'shortTitle',
+          'category',
+          'authority',
+          'timeline',
+          'tagline',
+          'summary',
+          'description',
+          'requirements',
+          'sortOrder',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidSlug(slug) && isAdmin();
+    }
+
+    // Dynamic Page Sections CMS: public sees published only; admin manages full lifecycle
+    match /pageSections/{sectionId} {
+      allow get: if isValidSlug(sectionId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidSlug(sectionId) &&
+        isValidPageSection(incoming()) &&
+        incoming().sectionId == sectionId &&
+        isAdmin();
+      allow update: if isValidSlug(sectionId) &&
+        isValidPageSection(incoming()) &&
+        incoming().sectionId == existing().sectionId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'page',
+          'eyebrow',
+          'title',
+          'body',
+          'bullets',
+          'ctaLabel',
+          'ctaPath',
+          'theme',
+          'sortOrder',
+          'published',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidSlug(sectionId) && isAdmin();
+    }
+
+    // Client Messages Inbox: write-only public submit; strictly admin-only read/triage/delete
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiryCreate(incoming()) &&
+        incoming().inquiryId == inquiryId;
+      allow update: if isValidId(inquiryId) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'adminNote',
+          'handledBy',
+          'updatedAt'
+        ]) &&
+        incoming().status in ['new', 'read', 'replied', 'archived'] &&
+        (!('adminNote' in incoming()) || (incoming().adminNote is string && incoming().adminNote.size() <= 1000)) &&
+        incoming().handledBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}

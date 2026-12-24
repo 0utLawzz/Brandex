@@ -38,5 +38,5 @@ Whenever shipping changes:
 
 - **Logo:** Never redraw, regenerate, or replace `/public/images/brandex-logo.png`.
 - **Base Office:** Islamabad (`Ghauri Garden`) is the Base Office / Headquarters; all other offices are Branch Offices.
-- **Journal Check Wording:** Keep the label **Journal Publication Check** and preserve its exact disclaimers and `https://ipo.gov.pk` URL validation.
+- **Journal Check Wording:** Keep the label **Journal Check** (do not mention a specific journal number) and preserve its exact disclaimers and `https://ipo.gov.pk` URL validation.
 - **Privacy & Security:** Never commit `.env` files, private archives, database dumps, screenshots, or service-role keys.

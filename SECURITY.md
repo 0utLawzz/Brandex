@@ -18,6 +18,6 @@ We aim to acknowledge reports within 48 hours and coordinate a fix promptly.
 ## Security Guardrails in This Repository
 
 - **No Private Secrets:** Only public read-only configuration (`VITE_*`) may be bundled into client builds. Never commit `.env` files, database dumps, WordPress backups, or private keys.
-- **Strict External Link Validation:** The Journal 909 lookup widget strictly allows PDF links originating from `https://ipo.gov.pk`.
+- **Strict External Link Validation:** The Journal Check lookup widget strictly allows PDF links originating from `https://ipo.gov.pk`.
 - **Safe Rendering:** React JSX escaping is used everywhere; avoid `dangerouslySetInnerHTML` for untrusted content.
 - **HTTP Headers:** `vercel.json` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `Permissions-Policy`.

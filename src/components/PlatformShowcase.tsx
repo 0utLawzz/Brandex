@@ -33,19 +33,19 @@ const SLIDES: SlideItem[] = [
   {
     id: 'journal-check',
     eyebrow: '01 · Live Publication Utility',
-    title: 'Journal Publication Check (Journal 909)',
+    title: 'Journal Check',
     description:
-      'Enter an exact numeric trademark application ID (4–12 digits) to inspect Trademark Journal 909 publication details, Nice class, page references, and verified IPO Pakistan PDF links.',
+      'Enter an exact numeric trademark application ID (4–12 digits) to inspect trademark journal publication details, Nice class, page references, and verified IPO Pakistan PDF links.',
     bullets: [
-      'Direct read-only Journal 909 lookup',
+      'Direct read-only trademark journal lookup',
       'Strict https://ipo.gov.pk PDF link validation',
       'Integrated Nice Classes & IPO Fee estimator',
     ],
     ctaLabel: 'Open Journal Check',
     path: '/',
-    anchor: 'journal-publication-check',
+    anchor: 'journal-check',
     image: BRAND_IMAGES.trademark,
-    alt: 'Trademark Journal 909 review desk',
+    alt: 'Trademark journal review desk',
     icon: FileSearch,
   },
   {
@@ -53,11 +53,11 @@ const SLIDES: SlideItem[] = [
     eyebrow: '02 · Milestone Tracking Preview',
     title: 'Application Status Tracker',
     description:
-      'Preview trademark and company incorporation progress across five filing stages—from initial intake and examination through publication and final certificate issuance.',
+      'Preview trademark and copyright progress across four filing stages—from initial filing and examination through publication/compliance and certificate issuance.',
     bullets: [
-      'Animated 5-step progress visualization',
-      'Sample trademark & SECP incorporation IDs',
-      'Clear preview/sample data labeling',
+      'Interactive 4-stage progress visualization',
+      'Sample TM- and CP- tracking IDs',
+      'Exact-ID Firestore lookup with preview fallback',
     ],
     ctaLabel: 'Try Status Tracker',
     path: '/',

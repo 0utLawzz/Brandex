@@ -10,6 +10,7 @@ import {
 } from '../data/brandexData';
 import { ResilientImage } from '../components/ResilientImage';
 import { Reveal } from '../components/Reveal';
+import { DynamicPageSections } from '../components/DynamicPageSections';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
@@ -209,6 +210,8 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
         </div>
       </section>
+
+      <DynamicPageSections page="about" onNavigate={onNavigate} />
     </div>
   );
 }

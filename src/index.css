@@ -3,10 +3,11 @@
 @theme {
   /* Brandex.pk signature palette matched to the original transparent logo */
   --color-brand-purple: #231e5c;
+  --color-brand-purple-logo: #601fe4;
   --color-brand-purple-deep: #1a1647;
   --color-brand-purple-ink: #181442;
   --color-brand-orange: #ed791f;
-  --color-brand-orange-logo: #f15723;
+  --color-brand-orange-logo: #ff5b00;
   --color-brand-orange-hover: #d96712;
   --color-brand-orange-deep: #c4540c;
   --color-brand-lavender: #f5f3fa;
@@ -99,6 +100,17 @@
   50% { transform: scale(1.045); }
 }
 
+@keyframes bxHeroShift {
+  0% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+  50% { transform: scale(1.055) translate3d(-1.2%, -0.6%, 0); }
+  100% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+}
+
+@keyframes bxSlideProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 .animate-fade-up {
   animation: bxFadeUp 880ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -109,6 +121,15 @@
 
 .animate-hero-drift {
   animation: bxSlowDrift 22s ease-in-out infinite;
+}
+
+.animate-hero-shift {
+  animation: bxHeroShift 18s ease-in-out infinite;
+}
+
+.animate-slide-progress {
+  transform-origin: left center;
+  animation: bxSlideProgress 7.5s linear forwards;
 }
 
 .animate-journal-reveal {
@@ -198,6 +219,8 @@
   .animate-fade-up,
   .animate-hero-line,
   .animate-hero-drift,
+  .animate-hero-shift,
+  .animate-slide-progress,
   .animate-journal-reveal,
   .animate-spin-slow {
     animation: none !important;

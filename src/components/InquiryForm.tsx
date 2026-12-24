@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { CheckCircle2, Mail, MessageCircle, Send } from 'lucide-react';
 import { CONTACT_INFO, SERVICES } from '../data/brandexData';
+import { submitPublicInquiry } from '../lib/brandexDb';
 
 interface InquiryFormProps {
   defaultService?: string;
@@ -8,6 +9,8 @@ interface InquiryFormProps {
   heading?: string;
   subtitle?: string;
   submitLabel?: string;
+  sourcePage?: string;
+  extraServices?: string[];
 }
 
 interface FormState {
@@ -22,8 +25,10 @@ export function InquiryForm({
   defaultService = 'TradeMark Registration',
   defaultMessage = '',
   heading = 'Submit Your Request',
-  subtitle = 'Preview form: validate your inquiry details here before sending via WhatsApp or email.',
+  subtitle = 'Send your inquiry straight to the Brandex.pk team—saved securely to our staff inbox with optional WhatsApp or email copy.',
   submitLabel = 'Submit Request',
+  sourcePage,
+  extraServices = [],
 }: InquiryFormProps) {
   const [form, setForm] = useState<FormState>({
     name: '',
@@ -33,7 +38,9 @@ export function InquiryForm({
     message: defaultMessage,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   useEffect(() => {
     setForm((prev) => ({
@@ -57,33 +64,71 @@ export function InquiryForm({
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validate()) return;
-    // Preview-only form handling: no live submission sent until owner approves
-    setSubmitted(true);
+
+    setSubmitting(true);
+    try {
+      const originRoute =
+        sourcePage ||
+        (typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') || '/contact' : '/contact');
+      const { inquiryId } = await submitPublicInquiry({
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        service: form.service,
+        message: form.message,
+        sourcePage: originRoute,
+      });
+      setSubmittedRef(inquiryId);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Could not save message right now. You can still send it via WhatsApp or Email below.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const whatsappText = encodeURIComponent(
-    `Hello Brandex.pk, my name is ${form.name || 'a prospective client'}. Service: ${form.service}. ${form.message}`
+    `Hello Brandex.pk, my name is ${form.name || 'a prospective client'}. Ref: ${submittedRef || 'Direct'}. Service: ${form.service}. ${form.message}`
   );
-  const emailSubject = encodeURIComponent(`Brandex.pk Inquiry: ${form.service}`);
+  const emailSubject = encodeURIComponent(`Brandex.pk Inquiry: ${form.service}${submittedRef ? ` (${submittedRef})` : ''}`);
   const emailBody = encodeURIComponent(
-    `Name: ${form.name}\nEmail: ${form.email}\nPhone/WhatsApp: ${form.phone}\nService: ${form.service}\n\nDetails:\n${form.message}`
+    `Reference: ${submittedRef || 'N/A'}\nName: ${form.name}\nEmail: ${form.email}\nPhone/WhatsApp: ${form.phone}\nService: ${form.service}\n\nDetails:\n${form.message}`
   );
   const mailtoUrl = `${CONTACT_INFO.emailHref}&subject=${emailSubject}&body=${emailBody}`;
 
-  if (submitted) {
+  const serviceOptions = Array.from(
+    new Set([
+      ...SERVICES.map((s) => s.title),
+      ...extraServices.filter(Boolean),
+      'General Legal Inquiry',
+      'Careers / Internship',
+    ])
+  );
+
+  if (submittedRef) {
     return (
       <div className="bg-white border border-[#e4dfef] rounded-xl p-6 sm:p-8 animate-journal-reveal">
         <div className="w-11 h-11 rounded-full bg-[#f5f3fa] flex items-center justify-center mb-4">
-          <CheckCircle2 className="w-6 h-6 text-[#231e5c]" aria-hidden="true" />
+          <CheckCircle2 className="w-6 h-6 text-[#601fe4]" aria-hidden="true" />
         </div>
         <h3 className="font-display text-2xl text-[#231e5c] mb-2">
           Thank you, {form.name.trim()}.
         </h3>
-        <p className="text-sm text-[#49445a] leading-relaxed mb-5">
-          This preview form validated your inquiry regarding <strong className="font-sans text-[#231e5c]">{form.service}</strong> (test mode—no external submission was sent automatically). Send directly via WhatsApp or email <a href={mailtoUrl} className="text-[#c4540c] underline underline-offset-2">{CONTACT_INFO.email}</a> (CC: {CONTACT_INFO.ccEmail}).
+        <p className="text-sm text-[#49445a] leading-relaxed mb-3">
+          Your message regarding <strong className="font-sans text-[#231e5c]">{form.service}</strong> has been received and stored securely for our legal team.
+        </p>
+        <p className="text-xs font-medium text-[#231e5c] bg-[#f5f3fa] border border-[#e4dfef] rounded-lg px-3.5 py-2 inline-block mb-5 tabular-nums">
+          Reference ID: {submittedRef}
+        </p>
+        <p className="text-xs text-[#5b5869] mb-4">
+          Need an immediate reply? Forward a copy via WhatsApp or email <a href={mailtoUrl} className="text-[#c4540c] underline underline-offset-2">{CONTACT_INFO.email}</a> (CC: {CONTACT_INFO.ccEmail}).
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <a
@@ -92,20 +137,20 @@ export function InquiryForm({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#231e5c] hover:bg-[#1a1647] rounded-md transition-colors bx-hover-glow"
           >
-            <MessageCircle className="w-4 h-4 text-[#ed791f]" aria-hidden="true" />
-            <span>Open in WhatsApp</span>
+            <MessageCircle className="w-4 h-4 text-[#ff5b00]" aria-hidden="true" />
+            <span>Send on WhatsApp</span>
           </a>
           <a
             href={mailtoUrl}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md transition-colors bx-hover-glow"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#d94d00] hover:bg-[#bc4200] rounded-md transition-colors bx-hover-glow"
           >
             <Mail className="w-4 h-4" aria-hidden="true" />
-            <span>Send via Email</span>
+            <span>Email Copy (CC)</span>
           </a>
           <button
             type="button"
             onClick={() => {
-              setSubmitted(false);
+              setSubmittedRef(null);
               setForm({
                 name: '',
                 email: '',
@@ -116,7 +161,7 @@ export function InquiryForm({
             }}
             className="px-4 py-2.5 text-sm font-medium text-[#231e5c] border border-[#e4dfef] hover:border-[#231e5c] rounded-md transition-colors cursor-pointer"
           >
-            Edit / New Inquiry
+            New Inquiry
           </button>
         </div>
       </div>
@@ -125,7 +170,7 @@ export function InquiryForm({
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => void handleSubmit(e)}
       noValidate
       className="bg-white border border-[#e4dfef] rounded-xl p-6 sm:p-8 space-y-5"
     >
@@ -133,6 +178,12 @@ export function InquiryForm({
         <h3 className="font-display text-2xl text-[#231e5c]">{heading}</h3>
         <p className="text-sm text-[#5b5869] mt-1 leading-relaxed">{subtitle}</p>
       </div>
+
+      {submitError && (
+        <div role="alert" className="p-3.5 rounded-lg bg-[#fff4ed] border border-[#f5c7a3] text-xs text-[#9c3e08]">
+          {submitError}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -207,13 +258,11 @@ export function InquiryForm({
             onChange={(e) => setForm({ ...form, service: e.target.value })}
             className="w-full h-11 px-3.5 text-sm text-[#231e5c] bg-[#f5f3fa] border border-[#e4dfef] rounded-md focus:border-[#231e5c] focus:bg-white cursor-pointer"
           >
-            {SERVICES.map((s) => (
-              <option key={s.id} value={s.title}>
-                {s.title}
+            {serviceOptions.map((title) => (
+              <option key={title} value={title}>
+                {title}
               </option>
             ))}
-            <option value="General Legal Inquiry">General Legal Inquiry</option>
-            <option value="Careers / Internship">Careers / Internship</option>
           </select>
         </div>
       </div>
@@ -241,14 +290,15 @@ export function InquiryForm({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+          disabled={submitting}
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#d94d00] hover:bg-[#bc4200] disabled:opacity-70 rounded-md transition-colors cursor-pointer whitespace-nowrap"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
-          <span>{submitLabel}</span>
+          <span>{submitting ? 'Sending…' : submitLabel}</span>
         </button>
 
         <span className="font-sans text-xs text-[#5b5869]">
-          Test-only preview · Direct call:{' '}
+          Direct call:{' '}
           <a href={CONTACT_INFO.primaryTel} className="font-semibold text-[#231e5c] hover:text-[#c4540c] tabular-nums">
             {CONTACT_INFO.primaryPhone}
           </a>

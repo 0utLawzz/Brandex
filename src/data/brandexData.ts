@@ -1,5 +1,6 @@
 export const BRAND_IMAGES = {
   logo: '/images/brandex-logo.png',
+  heroSliderIp: '/images/hero-slider-ip.jpg',
   hero: '/src/assets/images/hero_brandex_office_1798057149632.jpg',
   about: '/src/assets/images/about_legal_advisors_1798057150541.jpg',
   trademark: '/src/assets/images/service_trademark_ip_1798057151101.jpg',
@@ -24,10 +25,8 @@ export const CONTACT_INFO = {
 export const JOURNAL_ENDPOINT = {
   url:
     import.meta.env.VITE_SUPABASE_JOURNAL_URL ||
-    'https://ixqiysrcnthtzptibnjs.supabase.co/rest/v1/brandex_journal_lookup_demo',
-  anonKey:
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    'sb_publishable_84uy8xWUJNDBgTNHnB8NJw_GoGP3_8i',
+    'https://pzziahpeztzdgtwohbio.supabase.co/rest/v1/brandex_journal_lookup_demo',
+  anonKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '',
 } as const;
 
 export interface ServiceStep {

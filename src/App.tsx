@@ -5,13 +5,16 @@ import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesOverviewPage, ServiceDetailPage } from './pages/ServicesPage';
 import { TeamPage } from './pages/TeamPage';
+import { AdminPage } from './pages/AdminPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   CareersPage,
   ContactPage,
   FaqPage,
   LegalPage,
 } from './pages/CareersContactPages';
-import { SERVICES } from './data/brandexData';
+import { SERVICES, type ServiceItem } from './data/brandexData';
+import { fetchPublishedCmsServices, type CmsServiceDoc } from './lib/brandexDb';
 
 function readHashPath(): string {
   const raw = window.location.hash.replace(/^#/, '');
@@ -19,7 +22,48 @@ function readHashPath(): string {
   return raw.startsWith('/') ? raw : `/${raw}`;
 }
 
-function getRouteMeta(path: string): { title: string; description: string } {
+function mapCmsServiceToItem(doc: CmsServiceDoc): ServiceItem {
+  return {
+    id: `cms-${doc.slug}`,
+    slug: doc.slug,
+    number: doc.number,
+    title: doc.title,
+    shortTitle: doc.shortTitle,
+    category: doc.category,
+    tagline: doc.tagline || doc.summary,
+    summary: doc.summary,
+    description: doc.description,
+    requirements: doc.requirements.length > 0 ? doc.requirements : ['Contact our desk for the tailored document checklist.'],
+    procedure: [
+      {
+        title: 'Initial Consultation & Assessment',
+        description: 'Our counsel reviews your objectives, documents, and applicable regulatory authority.',
+      },
+      {
+        title: 'Preparation & Official Filing',
+        description: 'We compile, verify, and submit your application under the appropriate statutory category.',
+      },
+      {
+        title: 'Follow-Up & Completion',
+        description: 'We track official notices, respond to queries, and deliver final documentation.',
+      },
+    ],
+    timeline: doc.timeline,
+    authority: doc.authority,
+  };
+}
+
+function getRouteMeta(
+  path: string,
+  allServices: ServiceItem[]
+): { title: string; description: string } {
+  if (path.startsWith('/track/')) {
+    const tid = path.replace('/track/', '').toUpperCase();
+    return {
+      title: `Track ${tid} | Brandex Status Tracker`,
+      description: `Check the 4-stage milestone progress for tracking reference ${tid} on Brandex.pk.`,
+    };
+  }
   if (path === '/about') {
     return {
       title: 'About Brandex.pk – IP & Business Counsel Since 2004',
@@ -36,7 +80,7 @@ function getRouteMeta(path: string): { title: string; description: string } {
   }
   if (path.startsWith('/services/')) {
     const slug = path.replace('/services/', '').replace(/\/$/, '');
-    const matched = SERVICES.find((s) => s.slug === slug);
+    const matched = allServices.find((s) => s.slug === slug);
     if (matched) {
       return {
         title: `${matched.title} | Brandex.pk`,
@@ -79,17 +123,23 @@ function getRouteMeta(path: string): { title: string; description: string } {
         'Read how Brandex.pk collects, protects, and handles inquiry information across our website and advisory services.',
     };
   }
+  if (path === '/admin') {
+    return {
+      title: 'Staff Portal | Brandex.pk',
+      description: 'Internal authenticated CMS and database portal for Brandex.pk staff.',
+    };
+  }
   if (path === '/terms-conditions') {
     return {
       title: 'Terms & Conditions | Brandex.pk',
       description:
-        'Review the terms and conditions governing the use of Brandex.pk web resources, Journal 909 publication lookup, and legal service inquiries.',
+        'Review the terms and conditions governing the use of Brandex.pk web resources, Journal Check lookup, and legal service inquiries.',
     };
   }
   return {
     title: 'Brandex.pk – Trademark & Business Registration Experts',
     description:
-      'Protect your brand with Brandex.pk. Check Trademark Journal 909, track filings, and register trademarks, SECP companies, patents, DRAP & FBR tax in Pakistan.',
+      'Protect your brand with Brandex.pk. Use Journal Check, track filings, and register trademarks, SECP companies, patents, DRAP & FBR tax in Pakistan.',
   };
 }
 
@@ -106,6 +156,7 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => readHashPath());
   const [prefillMessage, setPrefillMessage] = useState<string>('');
+  const [cmsServices, setCmsServices] = useState<ServiceItem[]>([]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -115,8 +166,33 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  const refreshCmsServices = useCallback(async () => {
+    const rows = await fetchPublishedCmsServices();
+    const builtInSlugs = new Set(SERVICES.map((s) => s.slug));
+    setCmsServices(
+      rows
+        .filter((r) => !builtInSlugs.has(r.slug))
+        .map(mapCmsServiceToItem)
+    );
+  }, []);
+
   useEffect(() => {
-    const { title, description } = getRouteMeta(currentPath);
+    void refreshCmsServices();
+  }, [refreshCmsServices]);
+
+  useEffect(() => {
+    if (currentPath.startsWith('/track/')) {
+      window.setTimeout(() => {
+        const el = document.getElementById('status-tracker');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+  }, [currentPath]);
+
+  const allServices = [...SERVICES, ...cmsServices];
+
+  useEffect(() => {
+    const { title, description } = getRouteMeta(currentPath, allServices);
     document.title = title;
     setMetaTag('name', 'description', description);
     setMetaTag('property', 'og:title', title);
@@ -130,7 +206,7 @@ export default function App() {
         : window.location.origin;
       canonical.setAttribute('href', `${origin}${window.location.pathname}${currentPath === '/' ? '' : `#${currentPath}`}`);
     }
-  }, [currentPath]);
+  }, [currentPath, cmsServices]);
 
   const navigate = useCallback((path: string, anchor?: string) => {
     const normalized = path.startsWith('/') ? path : `/${path}`;
@@ -167,6 +243,20 @@ export default function App() {
         <HomePage
           onNavigate={navigate}
           onRequestSearch={handleRequestSearch}
+          extraServices={cmsServices}
+        />
+      );
+    }
+    if (currentPath.startsWith('/track/')) {
+      const trackingId = decodeURIComponent(
+        currentPath.replace('/track/', '').replace(/\/$/, '')
+      );
+      return (
+        <HomePage
+          onNavigate={navigate}
+          onRequestSearch={handleRequestSearch}
+          initialTrackingId={trackingId}
+          extraServices={cmsServices}
         />
       );
     }
@@ -174,15 +264,31 @@ export default function App() {
       return <AboutPage onNavigate={navigate} />;
     }
     if (currentPath === '/services') {
-      return <ServicesOverviewPage onNavigate={navigate} />;
+      return (
+        <ServicesOverviewPage
+          onNavigate={navigate}
+          extraServices={cmsServices}
+        />
+      );
     }
     if (currentPath.startsWith('/services/')) {
       const slug = currentPath.replace('/services/', '').replace(/\/$/, '');
-      const matched = SERVICES.find((s) => s.slug === slug);
+      const matched = allServices.find((s) => s.slug === slug);
       if (matched) {
-        return <ServiceDetailPage service={matched} onNavigate={navigate} />;
+        return (
+          <ServiceDetailPage
+            service={matched}
+            onNavigate={navigate}
+            extraServices={cmsServices}
+          />
+        );
       }
-      return <ServicesOverviewPage onNavigate={navigate} />;
+      return (
+        <ServicesOverviewPage
+          onNavigate={navigate}
+          extraServices={cmsServices}
+        />
+      );
     }
     if (currentPath === '/team') {
       return <TeamPage onNavigate={navigate} />;
@@ -195,6 +301,7 @@ export default function App() {
         <ContactPage
           onNavigate={navigate}
           prefillMessage={prefillMessage}
+          extraServices={cmsServices.map((s) => s.title)}
         />
       );
     }
@@ -207,19 +314,30 @@ export default function App() {
     if (currentPath === '/terms-conditions') {
       return <LegalPage type="terms" onNavigate={navigate} />;
     }
+    if (currentPath === '/admin') {
+      return (
+        <AdminPage
+          onNavigate={navigate}
+          onContentChanged={() => void refreshCmsServices()}
+        />
+      );
+    }
     return (
       <HomePage
         onNavigate={navigate}
         onRequestSearch={handleRequestSearch}
+        extraServices={cmsServices}
       />
     );
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#231e5c]">
-      <Header currentPath={currentPath} onNavigate={navigate} />
-      <main className="flex-1 w-full">{renderPage()}</main>
-      <Footer onNavigate={navigate} />
-    </div>
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-white text-[#231e5c]">
+        <Header currentPath={currentPath} onNavigate={navigate} />
+        <main className="flex-1 w-full">{renderPage()}</main>
+        <Footer onNavigate={navigate} />
+      </div>
+    </ErrorBoundary>
   );
 }

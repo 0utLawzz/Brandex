@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import { TEAM_MEMBERS, PARTNER_FIRMS, CLIENT_BRANDS } from '../data/brandexData';
 import { Reveal } from '../components/Reveal';
+import { DynamicPageSections } from '../components/DynamicPageSections';
 
 interface TeamPageProps {
   onNavigate: (path: string) => void;
@@ -121,6 +122,8 @@ export function TeamPage({ onNavigate }: TeamPageProps) {
           </Reveal>
         </div>
       </section>
+
+      <DynamicPageSections page="team" onNavigate={onNavigate} />
     </div>
   );
 }

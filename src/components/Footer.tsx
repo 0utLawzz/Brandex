@@ -15,15 +15,15 @@ export function Footer({ onNavigate }: FooterProps) {
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="inline-block cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-[#ed791f]"
+              className="inline-flex items-center bg-white rounded-xl px-3.5 py-2 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ff5b00]"
               aria-label="Brandex.pk Home"
             >
               <img
                 src={BRAND_IMAGES.logo}
                 alt="Brandex.pk"
-                className="h-11 w-auto object-contain block"
-                width={130}
-                height={50}
+                className="h-8 w-auto object-contain block"
+                width={946}
+                height={280}
                 loading="lazy"
                 referrerPolicy="no-referrer"
               />
@@ -141,10 +141,18 @@ export function Footer({ onNavigate }: FooterProps) {
             <span aria-hidden="true">·</span>
             <button
               type="button"
-              onClick={() => onNavigate('/', 'journal-publication-check')}
+              onClick={() => onNavigate('/', 'journal-check')}
               className="hover:text-white transition-colors cursor-pointer"
             >
-              Journal Publication Check
+              Journal Check
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('/admin')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Staff Portal
             </button>
           </div>
         </div>

@@ -1,0 +1,519 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Brandex.pk staff administrator allowed to manage CMS pages, services, messages, Journal Check, and Status Tracker records.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified Google email address of the administrator."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name shown in the internal admin portal."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role grant (admin only)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "JournalRecord": {
+      "title": "JournalRecord",
+      "description": "Non-PII trademark journal publication record queried publicly only by exact numeric application ID.",
+      "type": "object",
+      "properties": {
+        "applicationNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12,
+          "pattern": "^[0-9]{4,12}$",
+          "description": "Exact numeric trademark application number."
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Trademark wordmark or title."
+        },
+        "trademarkClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Nice Classification number or range."
+        },
+        "journalNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Published journal issue number."
+        },
+        "journalDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Journal publication date string."
+        },
+        "journalPage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Printed journal page reference."
+        },
+        "pdfPage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "PDF page number in the official journal file."
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional HTTPS image URL for the trademark logo."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https://([a-zA-Z0-9-]+\\.)*ipo\\.gov\\.pk/.*$",
+          "description": "Strict official IPO Pakistan HTTPS PDF link."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this record."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "applicationNumber",
+        "brandName",
+        "trademarkClass",
+        "journalNumber",
+        "journalDate",
+        "journalPage",
+        "pdfPage",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "StatusRecord": {
+      "title": "StatusRecord",
+      "description": "Non-PII 4-stage Brandex Status Tracker record queried publicly only by exact tracking ID (TM- or CP- format). Optionally linked to a Journal Check numeric application number.",
+      "type": "object",
+      "properties": {
+        "trackingId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^(TM|CP)-[0-9]{4}-[0-9]{4,8}$",
+          "description": "Exact tracking ID in TM-YYYY-XXXXXX or CP-YYYY-XXXXX format."
+        },
+        "recordType": {
+          "type": "string",
+          "enum": ["TM", "CP"],
+          "description": "Record prefix category: TM (Trademark) or CP (Copyright / Corporate)."
+        },
+        "entityName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Brand or company/work display label (no private contact PII)."
+        },
+        "scopeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Class or filing category summary (e.g., Class 35 · Services)."
+        },
+        "office": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Handling Brandex.pk office (defaults to Islamabad Base Office)."
+        },
+        "currentStage": {
+          "type": "integer",
+          "description": "4-stage numeric index (1 to 4)."
+        },
+        "stageLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Human-readable active stage label."
+        },
+        "nextEstimate": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional estimated next milestone timeline."
+        },
+        "linkedJournalAppNo": {
+          "type": "string",
+          "maxLength": 12,
+          "pattern": "^$|^[0-9]{4,12}$",
+          "description": "Optional numeric application number linking this tracker card directly to its Journal Check record."
+        },
+        "milestones": {
+          "type": "array",
+          "description": "Exactly 4 stage milestone entries (title, detail, date, status)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this record."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "trackingId",
+        "recordType",
+        "entityName",
+        "scopeLabel",
+        "office",
+        "currentStage",
+        "stageLabel",
+        "milestones",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "CmsService": {
+      "title": "CmsService",
+      "description": "Dynamic service entry managed by admins and displayed alongside built-in Brandex.pk services.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "URL-safe unique service slug."
+        },
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6,
+          "description": "Display index (e.g., 13)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full service title."
+        },
+        "shortTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Compact label used in navigation and summaries."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["core", "specialist"],
+          "description": "Whether the service appears as a Core Practice card or Specialist row."
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Governing body (e.g., IPO-Pakistan, SECP, FBR)."
+        },
+        "timeline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Estimated completion timeframe."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "Short subtitle shown on the service detail banner."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Brief overview shown on cards and lists."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000,
+          "description": "Full service description on the detail page."
+        },
+        "requirements": {
+          "type": "array",
+          "description": "Bounded list (max 15) of required documents/items."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Numeric ordering priority (0 to 999)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Controls public visibility."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this service."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "slug",
+        "number",
+        "title",
+        "shortTitle",
+        "category",
+        "authority",
+        "timeline",
+        "summary",
+        "description",
+        "requirements",
+        "sortOrder",
+        "published",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PageSection": {
+      "title": "PageSection",
+      "description": "Custom content block attached to a public page (Home, About, Services, Team, Careers, FAQs, Contact) managed from the admin backend.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "URL-safe section identifier."
+        },
+        "page": {
+          "type": "string",
+          "enum": ["home", "about", "services", "team", "careers", "faq", "contact"],
+          "description": "Target page where this section renders."
+        },
+        "eyebrow": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional small uppercase heading label."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Section display headline."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000,
+          "description": "Main paragraph copy (plain text only, no raw HTML)."
+        },
+        "bullets": {
+          "type": "array",
+          "description": "Optional bounded list (max 10) of bullet highlights."
+        },
+        "ctaLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional button label."
+        },
+        "ctaPath": {
+          "type": "string",
+          "maxLength": 240,
+          "pattern": "^$|^/[a-zA-Z0-9/_\\-#?=]*$|^https://.*$",
+          "description": "Safe relative route or HTTPS URL."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "lavender", "dark", "accent"],
+          "description": "Visual background style of the section band."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display order among custom sections on the page (0 to 999)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Controls public visibility."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who last updated this section."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "sectionId",
+        "page",
+        "title",
+        "body",
+        "theme",
+        "sortOrder",
+        "published",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "InquiryMessage": {
+      "title": "InquiryMessage",
+      "description": "Client inquiry submitted from website forms. Write-only create for visitors; read/update/delete strictly restricted to verified admins.",
+      "type": "object",
+      "properties": {
+        "inquiryId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Client-generated unique inquiry reference ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Sender full name (PII, admin-only read)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Sender email address (PII, admin-only read)."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 40,
+          "description": "Sender phone or WhatsApp number (PII, admin-only read)."
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Selected Brandex.pk service or inquiry topic."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000,
+          "description": "Inquiry message body."
+        },
+        "sourcePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Page path where the form was submitted."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "replied", "archived"],
+          "description": "Admin inbox workflow state (must be 'new' on create)."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional internal staff note (admin-only update)."
+        },
+        "handledBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^$|^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who handled the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last triaged by an admin."
+        }
+      },
+      "required": [
+        "inquiryId",
+        "name",
+        "email",
+        "phone",
+        "service",
+        "message",
+        "sourcePage",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator directory controlling write/list permissions on internal databases."
+    },
+    "/journalRecords/{applicationNumber}": {
+      "schema": { "$ref": "#/entities/JournalRecord" },
+      "description": "Journal Check lookup collection. Public exact-ID get only; list/write restricted to verified admins."
+    },
+    "/statusRecords/{trackingId}": {
+      "schema": { "$ref": "#/entities/StatusRecord" },
+      "description": "4-stage Brandex Status Tracker collection with optional link to journalRecords. Public exact-ID get only; list/write restricted to verified admins."
+    },
+    "/cmsServices/{slug}": {
+      "schema": { "$ref": "#/entities/CmsService" },
+      "description": "Dynamic services managed by admins. Public reads only published records; writes restricted to verified admins."
+    },
+    "/pageSections/{sectionId}": {
+      "schema": { "$ref": "#/entities/PageSection" },
+      "description": "Dynamic custom sections for public pages. Public reads only published records; writes restricted to verified admins."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/InquiryMessage" },
+      "description": "Client messages inbox. Public write-only create (status locked to 'new'); read/update/delete restricted strictly to verified admins."
+    }
+  }
+}

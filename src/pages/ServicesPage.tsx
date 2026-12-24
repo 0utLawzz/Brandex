@@ -19,6 +19,7 @@ import {
 import { ResilientImage } from '../components/ResilientImage';
 import { InquiryForm } from '../components/InquiryForm';
 import { Reveal } from '../components/Reveal';
+import { DynamicPageSections } from '../components/DynamicPageSections';
 
 const SERVICE_ICONS: Record<string, typeof ShieldCheck> = {
   'trademark-registration': ShieldCheck,
@@ -30,10 +31,13 @@ const SERVICE_ICONS: Record<string, typeof ShieldCheck> = {
 };
 
 interface ServicesOverviewProps {
-  onNavigate: (path: string) => void;
+  onNavigate: (path: string, anchor?: string) => void;
+  extraServices?: ServiceItem[];
 }
 
-export function ServicesOverviewPage({ onNavigate }: ServicesOverviewProps) {
+export function ServicesOverviewPage({ onNavigate, extraServices = [] }: ServicesOverviewProps) {
+  const allCore = [...CORE_SERVICES, ...extraServices.filter((s) => s.category === 'core')];
+  const allSpecialist = [...SPECIALIST_SERVICES, ...extraServices.filter((s) => s.category === 'specialist')];
   return (
     <div>
       <section className="bg-[#231e5c] text-white py-14 sm:py-20">
@@ -69,7 +73,7 @@ export function ServicesOverviewPage({ onNavigate }: ServicesOverviewProps) {
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CORE_SERVICES.map((service, idx) => {
+            {allCore.map((service, idx) => {
               const Icon = SERVICE_ICONS[service.slug] ?? ShieldCheck;
               return (
                 <Reveal key={service.id} delay={idx * 60}>
@@ -118,7 +122,7 @@ export function ServicesOverviewPage({ onNavigate }: ServicesOverviewProps) {
             </Reveal>
 
             <div className="divide-y divide-[#e4dfef] border-y border-[#e4dfef]">
-              {SPECIALIST_SERVICES.map((service, idx) => (
+              {allSpecialist.map((service, idx) => (
                 <Reveal key={service.id} delay={idx * 40}>
                   <button
                     type="button"
@@ -150,6 +154,8 @@ export function ServicesOverviewPage({ onNavigate }: ServicesOverviewProps) {
           </div>
         </div>
       </section>
+
+      <DynamicPageSections page="services" onNavigate={onNavigate} />
     </div>
   );
 }
@@ -157,10 +163,12 @@ export function ServicesOverviewPage({ onNavigate }: ServicesOverviewProps) {
 interface ServiceDetailPageProps {
   service: ServiceItem;
   onNavigate: (path: string) => void;
+  extraServices?: ServiceItem[];
 }
 
-export function ServiceDetailPage({ service, onNavigate }: ServiceDetailPageProps) {
-  const otherServices = SERVICES.filter((s) => s.id !== service.id);
+export function ServiceDetailPage({ service, onNavigate, extraServices = [] }: ServiceDetailPageProps) {
+  const allServices = [...SERVICES, ...extraServices];
+  const otherServices = allServices.filter((s) => s.id !== service.id);
 
   return (
     <div>
@@ -286,6 +294,8 @@ export function ServiceDetailPage({ service, onNavigate }: ServiceDetailPageProp
                   heading={`Request ${service.title}`}
                   subtitle="Submit your details for an attorney review, document checklist, and fee breakdown."
                   submitLabel="Submit Your Request"
+                  sourcePage={`/services/${service.slug}`}
+                  extraServices={extraServices.map((s) => s.title)}
                 />
               </Reveal>
             </div>

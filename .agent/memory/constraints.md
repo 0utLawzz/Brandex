@@ -1,12 +1,12 @@
 # Non-Negotiable Constraints & Guardrails
 
 1. **Brand Logo:** Never modify, replace, or regenerate `/public/images/brandex-logo.png`.
-2. **Wording:** Primary search CTA and section must stay **Journal Publication Check** (never "Search Trademark").
-3. **Disclaimers:** Retain exact Journal 909 disclaimers:
+2. **Wording:** Primary search CTA, heading, and tab must stay **Journal Check** (do not mention any specific journal number).
+3. **Disclaimers:** Retain exact Journal Check disclaimers:
    - Publication information only.
    - Not a certificate of registration or a complete trademark status search.
    - Verify against the original IPO journal.
-4. **URL Validation:** Only allow `https://ipo.gov.pk` PDF URLs inside the Journal 909 widget.
+4. **URL Validation:** Only allow `https://ipo.gov.pk` PDF URLs inside the Journal Check widget.
 5. **Preview Safety:**
    - Keep `StatusTracker` clearly labeled as sample/preview data.
    - Keep `InquiryForm` in test-only preview mode with manual WhatsApp / `mailto:` handoff until live backend approval.

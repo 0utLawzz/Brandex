@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Calculator,
@@ -10,6 +10,7 @@ import {
   NICE_CLASSES,
   OFFICIAL_IPO_FEES,
 } from '../data/brandexData';
+import { fetchPublicJournalRecord } from '../lib/brandexDb';
 
 interface JournalLookupRecord {
   application_id: string | number;
@@ -25,6 +26,7 @@ interface JournalLookupRecord {
 
 interface TrademarkSearchSectionProps {
   onRequestSearch: (prefillMessage: string) => void;
+  linkedAppNumber?: string;
 }
 
 type ToolTab = 'journal' | 'class-finder' | 'fees';
@@ -44,10 +46,11 @@ function safeIpoUrl(raw: string | null): string | null {
 
 export function TrademarkSearchSection({
   onRequestSearch,
+  linkedAppNumber,
 }: TrademarkSearchSectionProps) {
   const [activeTab, setActiveTab] = useState<ToolTab>('journal');
 
-  // Live Journal 909 lookup state
+  // Live Journal Check lookup state
   const [appNumber, setAppNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -73,9 +76,8 @@ export function TrademarkSearchSection({
     );
   }, [classQuery]);
 
-  const handleJournalLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = appNumber.trim();
+  const executeLookup = async (rawValue: string) => {
+    const cleaned = rawValue.trim();
     if (!/^[0-9]{4,12}$/.test(cleaned)) {
       setRecord(null);
       setStatusMessage('Enter a valid numeric application number (4–12 digits).');
@@ -91,6 +93,32 @@ export function TrademarkSearchSection({
     const timer = window.setTimeout(() => controller.abort(), 10000);
 
     try {
+      // 1. Check secure internal Firestore database first (exact-ID get only)
+      const internal = await fetchPublicJournalRecord(cleaned);
+      if (internal) {
+        setRecord({
+          application_id: internal.applicationNumber,
+          journal_number: internal.journalNumber,
+          publication_date: internal.journalDate,
+          mark_name: internal.brandName,
+          trademark_class: internal.trademarkClass,
+          printed_page: internal.journalPage,
+          pdf_page: internal.pdfPage,
+          source_url: internal.sourceUrl || null,
+          logo_url: internal.logoUrl || null,
+        });
+        setStatusMessage('Publication record found in Brandex database.');
+        return;
+      }
+
+      // 2. Fallback to authorized public read-only Supabase REST endpoint (only when configured)
+      if (!JOURNAL_ENDPOINT.anonKey) {
+        setStatusMessage(
+          `No publication record found for #${cleaned} in the Brandex database yet.`
+        );
+        return;
+      }
+
       const url = new URL(JOURNAL_ENDPOINT.url);
       url.searchParams.set(
         'select',
@@ -126,13 +154,28 @@ export function TrademarkSearchSection({
     }
   };
 
+  const handleJournalLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeLookup(appNumber);
+  };
+
+  useEffect(() => {
+    if (linkedAppNumber && /^[0-9]{4,12}$/.test(linkedAppNumber.trim())) {
+      const cleaned = linkedAppNumber.trim();
+      setActiveTab('journal');
+      setAppNumber(cleaned);
+      void executeLookup(cleaned);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedAppNumber]);
+
   const ipoLink = record ? safeIpoUrl(record.source_url) : null;
   const perClassTotal = (includeSearch ? 1000 : 0) + 3000 + 9000;
   const grandTotal = perClassTotal * classCount;
 
   return (
     <section
-      id="journal-publication-check"
+      id="journal-check"
       aria-labelledby="bx-journal-title"
       className="bg-white py-12 sm:py-16 scroll-mt-20"
     >
@@ -147,13 +190,13 @@ export function TrademarkSearchSection({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-5">
             <div>
               <p className="font-sans text-xs font-medium tracking-wide text-[#c4540c] mb-1.5">
-                IPO-Pakistan Journal 909 · Public Read-Only Lookup
+                IPO-Pakistan Trademark Journal · Public Read-Only Lookup
               </p>
               <h2
                 id="bx-journal-title"
                 className="font-display text-[26px] sm:text-[34px] text-[#231e5c] leading-[1.2] tracking-[-0.02em]"
               >
-                Journal Publication Check
+                Journal Check
               </h2>
             </div>
 
@@ -163,7 +206,7 @@ export function TrademarkSearchSection({
               aria-label="Trademark tools"
             >
               {[
-                { id: 'journal' as const, label: 'Journal 909' },
+                { id: 'journal' as const, label: 'Journal Check' },
                 { id: 'class-finder' as const, label: 'Nice Classes' },
                 { id: 'fees' as const, label: 'IPO Fees' },
               ].map((tab) => {

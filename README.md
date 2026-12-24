@@ -6,7 +6,7 @@ Official responsive web rebuild of **[brandex.pk](https://brandex.pk)** — Inte
 
 ## Key Features
 
-- **Journal Publication Check (Live Read-Only Lookup):** Positioned directly beneath the hero. Queries the authorized read-only Supabase REST view for Trademark Journal 909 publication details by exact numeric application ID (4–12 digits). Links are strictly validated against `https://ipo.gov.pk`.
+- **Journal Check (Live Read-Only Lookup):** Positioned directly beneath the hero. Queries the authorized read-only Supabase REST view for trademark journal publication details by exact numeric application ID (4–12 digits). Links are strictly validated against `https://ipo.gov.pk`.
 - **Application Status Tracker (Sample Preview):** Interactive mock tracker for trademark and incorporation milestones, clearly labeled as preview data.
 - **Islamabad Base Office & Branch Network:** Highlights the **Islamabad Office** as the primary headquarters (`Base Office · Headquarters`), with Karachi, Lahore, Xi'an (China, incl. WeChat), Multan, and Rawalpindi listed as regional/international branch offices.
 - **Complete Service Catalog & Restored FAQs:** All 6 core registration practices, specialist counsel offerings, team directory with region filters, careers page (`info@brandex.pk`), restored `/faq` page, Privacy Policy, and Terms & Conditions.
@@ -36,9 +36,9 @@ Open `http://localhost:3000`.
 
 ## Environment Variables (Optional)
 
-Copy `.env.example` to `.env` if you want to override the default read-only Journal 909 endpoint:
+Copy `.env.example` to `.env` if you want to override the default read-only Journal Check endpoint:
 
-- `VITE_SUPABASE_JOURNAL_URL` — Public read-only REST URL for Journal 909 lookup
+- `VITE_SUPABASE_JOURNAL_URL` — Public read-only REST URL for Journal Check lookup
 - `VITE_SUPABASE_PUBLISHABLE_KEY` — Public publishable read-only anon key (never commit private service-role keys)
 
 ## Deploying on Vercel
@@ -56,7 +56,7 @@ This repository is pre-configured with `vercel.json` (SPA rewrites, security hea
 
 ## Disclaimers
 
-- **Journal Publication Check:** Publication information only. Not a certificate of registration or a complete trademark status search. Verify against the original IPO Pakistan journal.
+- **Journal Check:** Publication information only. Not a certificate of registration or a complete trademark status search. Verify against the original IPO Pakistan journal.
 - **Status Tracker & Forms:** Preview/sample data and test-only form validation are clearly labeled in the UI.
 
 ## Community, Agents & Releases

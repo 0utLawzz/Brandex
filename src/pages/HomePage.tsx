@@ -14,7 +14,6 @@ import {
   GraduationCap,
   Handshake,
   Lightbulb,
-  Phone,
   Pill,
   Receipt,
   Rocket,
@@ -40,102 +39,62 @@ import { TrademarkSearchSection } from '../components/TrademarkSearchSection';
 import { StatusTracker } from '../components/StatusTracker';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { PlatformShowcase } from '../components/PlatformShowcase';
+import { HeroSlider } from '../components/HeroSlider';
+import { DynamicPageSections } from '../components/DynamicPageSections';
 import { Reveal } from '../components/Reveal';
+import type { ServiceItem } from '../data/brandexData';
 
 interface HomePageProps {
   onNavigate: (path: string, anchor?: string) => void;
   onRequestSearch: (prefillMessage: string) => void;
+  initialTrackingId?: string;
+  extraServices?: ServiceItem[];
 }
 
 const SERVICE_ICONS = [Scale, Building2, Copyright, Pill, Receipt, FileBadge2];
 const MVM_ICONS = [Lightbulb, Gem, Rocket];
 const WHY_ICONS = [GraduationCap, Handshake, FolderOpen, Globe2, Award];
 
-export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
+export function HomePage({
+  onNavigate,
+  onRequestSearch,
+  initialTrackingId,
+  extraServices = [],
+}: HomePageProps) {
   const [brandOffset, setBrandOffset] = useState(0);
+  const [linkedJournalAppNo, setLinkedJournalAppNo] = useState<string>('');
   const visibleBrandsCount = 5;
   const maxBrandOffset = Math.max(0, CLIENT_BRANDS.length - visibleBrandsCount);
   const visibleBrands = CLIENT_BRANDS.slice(
     brandOffset,
     brandOffset + visibleBrandsCount
   );
+  const displayedCoreServices = [
+    ...CORE_SERVICES,
+    ...extraServices.filter((s) => s.category === 'core'),
+  ];
+  const displayedSpecialistServices = [
+    ...SPECIALIST_SERVICES,
+    ...extraServices.filter((s) => s.category === 'specialist'),
+  ];
+
+  const handleOpenLinkedJournal = (appNo: string) => {
+    setLinkedJournalAppNo(appNo);
+    const el = document.getElementById('journal-check');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <div>
-      {/* 1. Hero Section — Split 2-Column with subtle staggered load animation */}
-      <section className="relative bg-[#1a1647] text-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-10 lg:gap-12 py-12 sm:py-16 lg:py-0 lg:min-h-[540px]">
-            <div className="lg:col-span-6 flex flex-col justify-center lg:py-18">
-              <p
-                className="font-sans text-sm font-medium text-[#ed791f] mb-4 animate-hero-line"
-                style={{ animationDelay: '40ms' }}
-              >
-                Intellectual Property & Business Counsel · Since 2004
-              </p>
+      {/* 1. Full-Bleed Hero Slider with shifting background motion */}
+      <HeroSlider onNavigate={onNavigate} />
 
-              <h1
-                className="font-display text-3xl sm:text-4xl lg:text-[50px] leading-[1.12] tracking-tight text-white max-w-xl animate-hero-line"
-                style={{ animationDelay: '120ms' }}
-              >
-                Our Business is Empowering Your Brands & Securing your business.
-              </h1>
-
-              <p
-                className="mt-5 text-base sm:text-lg text-white/80 leading-relaxed max-w-lg animate-hero-line"
-                style={{ animationDelay: '210ms' }}
-              >
-                Brandex.pk’s vision is to create a world-class intellectual property system in Pakistan that fosters prosperity.
-              </p>
-
-              <div
-                className="mt-8 flex flex-wrap items-center gap-4 animate-hero-line"
-                style={{ animationDelay: '300ms' }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById('journal-publication-check');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#ed791f] hover:bg-[#d96712] rounded-md whitespace-nowrap cursor-pointer bx-hover-glow"
-                >
-                  <span>Journal Publication Check</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
-                </button>
-
-                <a
-                  href={CONTACT_INFO.primaryTel}
-                  className="inline-flex items-center gap-2 px-3 py-3 text-sm font-medium text-white/90 hover:text-white transition-colors whitespace-nowrap tabular-nums"
-                >
-                  <Phone className="w-4 h-4 text-[#ed791f]" aria-hidden="true" />
-                  <span>{CONTACT_INFO.primaryPhone}</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 relative lg:-mr-8 xl:-mr-16">
-              <div className="relative h-64 sm:h-80 lg:h-full w-full overflow-hidden rounded-xl lg:rounded-none lg:rounded-bl-2xl animate-fade-up">
-                <ResilientImage
-                  src={BRAND_IMAGES.hero}
-                  alt="Brandex.pk modern intellectual property consultancy office"
-                  className="w-full h-full object-cover object-center animate-hero-drift"
-                  loading="eager"
-                  fetchPriority="high"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#1a1647]/65 via-[#1a1647]/15 to-transparent lg:bg-gradient-to-r lg:from-[#1a1647]/70 lg:via-[#1a1647]/10 to-transparent"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Live Journal Publication Check Widget — IMMEDIATELY UNDER HERO (per handover!) */}
+      {/* 2. Live Journal Check Widget — IMMEDIATELY UNDER HERO */}
       <Reveal variant="scale">
-        <TrademarkSearchSection onRequestSearch={onRequestSearch} />
+        <TrademarkSearchSection
+          onRequestSearch={onRequestSearch}
+          linkedAppNumber={linkedJournalAppNo}
+        />
       </Reveal>
 
       {/* 3. About Business Section */}
@@ -224,9 +183,12 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
         </div>
       </section>
 
-      {/* 4. Interactive Mock Trademark & Incorporation Status Tracker */}
+      {/* 4. Interactive Brandex 4-Stage Status Tracker */}
       <Reveal variant="fade">
-        <StatusTracker />
+        <StatusTracker
+          initialTrackingId={initialTrackingId}
+          onOpenJournal={handleOpenLinkedJournal}
+        />
       </Reveal>
 
       {/* 4b. Interactive Site Functions Showcase Slider */}
@@ -249,7 +211,7 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CORE_SERVICES.map((service, idx) => {
+            {displayedCoreServices.map((service, idx) => {
               const Icon = SERVICE_ICONS[idx] || Scale;
               return (
                 <Reveal key={service.id} variant="up" delay={idx * 85}>
@@ -298,7 +260,7 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
               Specialized Practices
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
-              {SPECIALIST_SERVICES.map((spec) => (
+              {displayedSpecialistServices.map((spec) => (
                 <button
                   key={spec.id}
                   type="button"
@@ -611,6 +573,8 @@ export function HomePage({ onNavigate, onRequestSearch }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      <DynamicPageSections page="home" onNavigate={onNavigate} />
     </div>
   );
 }

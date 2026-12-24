@@ -11,9 +11,10 @@ import { InquiryForm } from '../components/InquiryForm';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { ResilientImage } from '../components/ResilientImage';
 import { Reveal } from '../components/Reveal';
+import { DynamicPageSections } from '../components/DynamicPageSections';
 
 interface NavProps {
-  onNavigate: (path: string) => void;
+  onNavigate: (path: string, anchor?: string) => void;
 }
 
 export function CareersPage({ onNavigate }: NavProps) {
@@ -85,23 +86,27 @@ export function CareersPage({ onNavigate }: NavProps) {
           <div className="max-w-3xl mx-auto">
             <InquiryForm
               defaultService="Careers / Internship"
-              heading="Career Inquiry (Preview Form)"
-              subtitle="Test-only preview form. You may also send your CV directly to info@brandex.pk."
-              submitLabel="Validate Inquiry"
+              heading="Career Inquiry"
+              subtitle="Submit your inquiry directly to our team inbox—or email your CV to info@brandex.pk (CC: net2outlawzz@gmail.com)."
+              submitLabel="Submit Inquiry"
+              sourcePage="/careers"
             />
           </div>
         </div>
       </section>
+
+      <DynamicPageSections page="careers" onNavigate={onNavigate} />
     </div>
   );
 }
 
 interface ContactPageProps {
-  onNavigate: (path: string) => void;
+  onNavigate: (path: string, anchor?: string) => void;
   prefillMessage?: string;
+  extraServices?: string[];
 }
 
-export function ContactPage({ onNavigate, prefillMessage = '' }: ContactPageProps) {
+export function ContactPage({ onNavigate, prefillMessage = '', extraServices = [] }: ContactPageProps) {
   return (
     <div>
       <section className="bg-[#1a1647] text-white py-14 sm:py-20">
@@ -339,13 +344,17 @@ export function ContactPage({ onNavigate, prefillMessage = '' }: ContactPageProp
                 <InquiryForm
                   defaultMessage={prefillMessage}
                   heading="Send Us a Message"
-                  subtitle="Preview form (test mode): prepare your inquiry and send directly via WhatsApp or email."
+                  subtitle="Your message is saved securely to our internal staff inbox, with instant WhatsApp or email copy options."
+                  sourcePage="/contact"
+                  extraServices={extraServices}
                 />
               </div>
             </div>
           </Reveal>
         </div>
       </section>
+
+      <DynamicPageSections page="contact" onNavigate={onNavigate} />
     </div>
   );
 }
@@ -415,6 +424,8 @@ export function FaqPage({ onNavigate }: NavProps) {
           </Reveal>
         </div>
       </section>
+
+      <DynamicPageSections page="faq" onNavigate={onNavigate} />
     </div>
   );
 }

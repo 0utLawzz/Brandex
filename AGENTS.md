@@ -12,11 +12,11 @@ Before planning or editing code, read the persistent project memory under `.agen
 
 ## Core Operating Rules
 
-1. **Preserve the Original Logo:** Never redraw, regenerate, or replace `/public/images/brandex-logo.png`. Keep dark navy/purple headers and footers for crisp contrast.
+1. **Preserve the Original Logo:** Never redraw, regenerate, or replace `/public/images/brandex-logo.png` (`946×280` transparent RGBA, `#601fe4` purple + `#ff5b00` orange `R`). Keep white/light backing behind the logo (white Header, rounded white plate inside the dark Footer) for WCAG AAA contrast.
 2. **Islamabad Is Base Office (HQ):** `Islamabad` (`1st Floor, Abdullah Plaza, Ghauri Garden, Islamabad`) must remain highlighted as `isHeadOffice: true` (`Base Office · Headquarters`). Karachi, Lahore, Xi'an (China), Multan, and Rawalpindi are normal `Branch Office` locations.
 3. **Email Routing Convention:** All site `mailto:` links go through `CONTACT_INFO.emailHref` (`mailto:info@brandex.pk?cc=net2outlawzz@gmail.com`). Server-side mailbox forwarding must be configured outside the repo at the mail host.
-4. **Journal 909 Lookup Integrity:**
-   - Keep the UI wording **Journal Publication Check** (never revert to "Search Trademark").
+4. **Journal Check Integrity:**
+   - Keep the UI wording strictly **Journal Check** (never mention a specific journal number).
    - Query only the public read-only Supabase REST view (`brandex_journal_lookup_demo`).
    - Strictly validate PDF links to originate from `https://ipo.gov.pk`.
    - Keep the reserved `250×250` logo slot (hidden when missing) and exact disclaimer lines.
